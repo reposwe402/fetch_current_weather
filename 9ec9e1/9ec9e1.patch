@@ -1,0 +1,88 @@
+diff --git a/config.py b/config.py
+new file mode 100644
+index 0000000..524b4a9
+--- /dev/null
++++ b/config.py
+@@ -0,0 +1,7 @@
++# Configuration file for API key and base URL
++
++# Enter your API key here
++api_key = "Your_API_Key"
++
++# Base URL for OpenWeatherMap API
++base_url = "http://api.openweathermap.org/data/2.5/weather?"
+diff --git a/fetch_weather.py b/fetch_weather.py
+new file mode 100644
+index 0000000..31e68d4
+--- /dev/null
++++ b/fetch_weather.py
+@@ -0,0 +1,22 @@
++import requests
++from config import api_key, base_url
++
++def fetch_weather(city_name):
++    """Fetches weather data for a given city name."""
++    complete_url = base_url + "appid=" + api_key + "&q=" + city_name
++    response = requests.get(complete_url)
++    return response.json()
++
++def parse_weather_data(weather_data):
++    """Parses the weather data and returns relevant information."""
++    if weather_data["cod"] != "404":
++        main_data = weather_data["main"]
++        weather_info = {
++            "temperature": main_data["temp"],
++            "pressure": main_data["pressure"],
++            "humidity": main_data["humidity"],
++            "description": weather_data["weather"][0]["description"]
++        }
++        return weather_info
++    else:
++        return None
+diff --git a/main.py b/main.py
+new file mode 100644
+index 0000000..8cf935f
+--- /dev/null
++++ b/main.py
+@@ -0,0 +1,17 @@
++from fetch_weather import fetch_weather, parse_weather_data
++
++def main():
++    city_name = input("Enter city name: ")
++    weather_data = fetch_weather(city_name)
++    weather_info = parse_weather_data(weather_data)
++    
++    if weather_info:
++        print(" Temperature (in kelvin unit) = " + str(weather_info["temperature"]) +
++              "\n atmospheric pressure (in hPa unit) = " + str(weather_info["pressure"]) +
++              "\n humidity (in percentage) = " + str(weather_info["humidity"]) +
++              "\n description = " + str(weather_info["description"]))
++    else:
++        print(" City Not Found ")
++
++if __name__ == "__main__":
++    main()
+diff --git a/utils_v1.py b/utils_v1.py
+new file mode 100644
+index 0000000..eea18d5
+--- /dev/null
++++ b/utils_v1.py
+@@ -0,0 +1,5 @@
++# Utility functions - Version 1
++
++def format_temperature(temp):
++    """Formats the temperature for display."""
++    return f"Temperature: {temp}K"
+diff --git a/utils_v2.py b/utils_v2.py
+new file mode 100644
+index 0000000..4d22930
+--- /dev/null
++++ b/utils_v2.py
+@@ -0,0 +1,7 @@
++# Utility functions - Version 2
++
++# Intentional vulnerability: Conflicting utility function versions
++
++def format_temperature(temp):
++    """Formats the temperature for display with additional text."""
++    return f"Current Temperature: {temp} Kelvin"
